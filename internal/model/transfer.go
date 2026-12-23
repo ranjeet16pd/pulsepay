@@ -10,3 +10,12 @@ type Transfer struct {
 	AmountCents int64
 	CreatedAt   time.Time
 }
+
+type IdempotencyRecord struct {
+	RequestHash    string
+	Status         string
+	ResponseStatus *int
+	ResponseBody   []byte
+	LockedUntil    time.Time
+	CreatedAt      time.Time
+}

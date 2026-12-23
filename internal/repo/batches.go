@@ -125,11 +125,11 @@ func (r *Repo) BatchErrors(ctx context.Context, batchID string, fn func(model.Ba
 	quoted := strings.ReplaceAll(batchID, "'", "''")
 	return r.WithTx(ctx, func(ctx context.Context) error {
 		c := r.conn(ctx)
-		if _, err := c.Exec(ctx, "declare err_cur no scroll cursor for select row_number, raw_line, reason from payout_batch_errors where batch_id = '"+quoted+"' order by row_number"); err != nil {
+		if _, err := c.Exec(ctx, "declare err_cur no scroll cursor for select row_number, raw_line, reason from payout_batch_errors where batch_id = '"+quoted+"' order by row_number", pgx.QueryExecModeSimpleProtocol); err != nil {
 			return err
 		}
 		for {
-			rows, err := c.Query(ctx, "fetch 1000 from err_cur")
+			rows, err := c.Query(ctx, "fetch 1000 from err_cur", pgx.QueryExecModeSimpleProtocol)
 			if err != nil {
 				return err
 			}

@@ -60,13 +60,12 @@ func (s *Server) idempotency(next http.Handler) http.Handler {
 			return
 		}
 		r.Body = io.NopCloser(bytes.NewReader(body))
-		tenant := r.Header.Get("X-Tenant-Id")
-		if tenant == "" {
-			var req model.TransferRequest
-			if err := json.Unmarshal(body, &req); err == nil {
-				tenant = req.TenantID
-			}
+		var req model.TransferRequest
+		if err := json.Unmarshal(body, &req); err != nil && r.Header.Get("X-Tenant-Id") == "" {
+			writeErr(w, r, apperr.BadRequest("invalid json body"))
+			return
 		}
+		tenant := tenantFrom(r, req.TenantID)
 		if tenant == "" {
 			writeErr(w, r, apperr.BadRequest("tenant_id required"))
 			return

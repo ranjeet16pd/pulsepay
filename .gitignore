@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.env
+*.csv
+tmp/
+data/
+uploads/
+cmd/api/static/*
+!cmd/api/static/.keep
+.DS_Store

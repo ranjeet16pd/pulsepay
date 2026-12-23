@@ -1,0 +1,101 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  color: #1f2328;
+  background: #f6f7f9;
+  font-size: 14px;
+}
+.page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 16px;
+}
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+.topbar h1 {
+  font-size: 20px;
+  margin: 0;
+}
+.panel {
+  background: #fff;
+  border: 1px solid #d8dee4;
+  border-radius: 4px;
+  padding: 14px;
+  margin-bottom: 14px;
+}
+.panel h2 {
+  font-size: 15px;
+  margin: 0 0 12px;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+th,
+td {
+  text-align: left;
+  border-bottom: 1px solid #e5e8ec;
+  padding: 5px 6px;
+  vertical-align: top;
+  word-break: break-all;
+}
+th {
+  background: #f3f5f7;
+  font-weight: 600;
+}
+button,
+input,
+select {
+  font: inherit;
+  padding: 4px 8px;
+}
+button {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+.row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.dropzone {
+  border: 1px dashed #8c959f;
+  padding: 14px;
+  margin-bottom: 10px;
+  background: #fafbfc;
+}
+.progress {
+  height: 8px;
+  background: #e5e8ec;
+  margin: 8px 0;
+}
+.progress > div {
+  height: 8px;
+  background: #2f6feb;
+}
+.hint {
+  color: #57606a;
+  font-size: 12px;
+}
+.err {
+  color: #b42318;
+}
+.ok {
+  color: #1a7f37;
+}
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}

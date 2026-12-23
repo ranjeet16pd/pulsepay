@@ -1,0 +1,104 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: pulsepay
+      POSTGRES_USER: pulsepay
+      POSTGRES_PASSWORD: pulsepay
+    command:
+      - postgres
+      - -c
+      - max_connections=25
+      - -c
+      - shared_buffers=128MB
+      - -c
+      - work_mem=4MB
+      - -c
+      - maintenance_work_mem=32MB
+      - -c
+      - jit=off
+      - -c
+      - fsync=on
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pulsepay -d pulsepay"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--maxmemory", "96mb", "--maxmemory-policy", "noeviction"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+
+  api:
+    build: .
+    environment:
+      PORT: "8080"
+      DATABASE_URL: postgres://pulsepay:pulsepay@postgres:5432/pulsepay?sslmode=disable
+      REDIS_ADDR: redis:6379
+      UPLOAD_DIR: /var/lib/pulsepay/uploads
+      DB_MAX_CONNS: "10"
+      GOMEMLIMIT: 200MiB
+      GOGC: "50"
+    ports:
+      - "8080:8080"
+    volumes:
+      - uploads:/var/lib/pulsepay/uploads
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/system/balance >/dev/null || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+          cpus: "0.5"
+
+  worker:
+    build: .
+    command: ["./worker"]
+    environment:
+      DATABASE_URL: postgres://pulsepay:pulsepay@postgres:5432/pulsepay?sslmode=disable
+      REDIS_ADDR: redis:6379
+      UPLOAD_DIR: /var/lib/pulsepay/uploads
+      DB_MAX_CONNS: "8"
+      GOMEMLIMIT: 200MiB
+      GOGC: "50"
+    volumes:
+      - uploads:/var/lib/pulsepay/uploads
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+          cpus: "0.5"
+
+volumes:
+  pgdata:
+  uploads:

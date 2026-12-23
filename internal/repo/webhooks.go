@@ -39,16 +39,16 @@ func (r *Repo) EnqueueEvent(ctx context.Context, tenantID, payoutID, eventName s
 	return scanWebhook(r.conn(ctx).QueryRow(ctx, `
 		with n as (select nextval(pg_get_serial_sequence('webhook_events', 'id')) as id)
 		insert into webhook_events (id, tenant_id, payout_id, event, state_version, payload, status, next_attempt_at)
-		select n.id, $1, $2::text::uuid, $3, $4,
+		select n.id, $1::text, $2::text::uuid, $3::text, $4::int,
 			jsonb_build_object(
 				'event_id', n.id,
 				'payout_id', $2::text,
-				'state', $5,
-				'state_version', $4,
-				'tenant_id', $1,
+				'state', $5::text,
+				'state_version', $4::int,
+				'tenant_id', $1::text,
 				'occurred_at', now(),
-				'amount_cents', $6,
-				'external_ref', $7
+				'amount_cents', $6::bigint,
+				'external_ref', $7::text
 			),
 			'pending', now()
 		from n

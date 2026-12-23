@@ -1,4 +1,4 @@
-package store
+package repo
 
 import (
 	"context"
@@ -13,19 +13,19 @@ var migrationsFS embed.FS
 
 const migrationLockKey int64 = 2026122301
 
-func (s *Store) Migrate(ctx context.Context) error {
-	conn, err := s.Pool.Acquire(ctx)
+func (r *Repo) Migrate(ctx context.Context) error {
+	c, err := r.pool.Acquire(ctx)
 	if err != nil {
 		return err
 	}
-	defer conn.Release()
+	defer c.Release()
 
-	if _, err := conn.Exec(ctx, "select pg_advisory_lock($1)", migrationLockKey); err != nil {
+	if _, err := c.Exec(ctx, "select pg_advisory_lock($1)", migrationLockKey); err != nil {
 		return fmt.Errorf("advisory lock: %w", err)
 	}
-	defer conn.Exec(context.Background(), "select pg_advisory_unlock($1)", migrationLockKey)
+	defer c.Exec(context.Background(), "select pg_advisory_unlock($1)", migrationLockKey)
 
-	if _, err := conn.Exec(ctx, `create table if not exists schema_migrations (
+	if _, err := c.Exec(ctx, `create table if not exists schema_migrations (
 		version text primary key,
 		applied_at timestamptz not null default now()
 	)`); err != nil {
@@ -41,7 +41,7 @@ func (s *Store) Migrate(ctx context.Context) error {
 			continue
 		}
 		var applied bool
-		if err := conn.QueryRow(ctx, "select exists(select 1 from schema_migrations where version=$1)", e.Name()).Scan(&applied); err != nil {
+		if err := c.QueryRow(ctx, "select exists(select 1 from schema_migrations where version=$1)", e.Name()).Scan(&applied); err != nil {
 			return err
 		}
 		if applied {
@@ -51,7 +51,7 @@ func (s *Store) Migrate(ctx context.Context) error {
 		if err != nil {
 			return err
 		}
-		tx, err := conn.Begin(ctx)
+		tx, err := c.Begin(ctx)
 		if err != nil {
 			return err
 		}

@@ -52,7 +52,7 @@ create table payout_batches (
     tenant_id text not null references tenants(id),
     filename text not null,
     file_path text not null,
-    status text not null check (status in ('queued', 'parsing', 'done', 'failed')),
+    status text not null default 'queued' check (status in ('queued', 'parsing', 'done', 'failed')),
     rows_total int not null default 0,
     rows_processed int not null default 0,
     rows_ok int not null default 0,

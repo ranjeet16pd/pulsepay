@@ -97,12 +97,24 @@ func (r *Repo) UpsertPayouts(ctx context.Context, tenantID, batchID string, rows
 	if len(rows) == 0 {
 		return nil
 	}
-	ids := make([]string, len(rows))
-	refs := make([]string, len(rows))
-	recipients := make([]string, len(rows))
-	amounts := make([]int64, len(rows))
-	updated := make([]time.Time, len(rows))
-	for i, p := range rows {
+	idx := make(map[string]int, len(rows))
+	uniq := make([]model.Payout, 0, len(rows))
+	for _, p := range rows {
+		if i, ok := idx[p.ExternalRef]; ok {
+			if p.UpdatedAtSrc.After(uniq[i].UpdatedAtSrc) {
+				uniq[i] = p
+			}
+			continue
+		}
+		idx[p.ExternalRef] = len(uniq)
+		uniq = append(uniq, p)
+	}
+	ids := make([]string, len(uniq))
+	refs := make([]string, len(uniq))
+	recipients := make([]string, len(uniq))
+	amounts := make([]int64, len(uniq))
+	updated := make([]time.Time, len(uniq))
+	for i, p := range uniq {
 		id, err := uuid.NewV7()
 		if err != nil {
 			return err

@@ -22,7 +22,8 @@ func (s *Server) createAccount(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, r, err)
 		return
 	}
-	a, err := s.svc.CreateAccount(r.Context(), req.ID, req.TenantID, req.Kind, req.BalanceCents)
+	tenant := tenantFrom(r, req.TenantID)
+	a, err := s.svc.CreateAccount(r.Context(), req.ID, tenant, req.Kind, req.BalanceCents)
 	if err != nil {
 		writeErr(w, r, err)
 		return

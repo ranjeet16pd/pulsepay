@@ -10,6 +10,7 @@ type Config struct {
 	DatabaseURL string
 	RedisAddr   string
 	UploadDir   string
+	DBMaxConns  int
 }
 
 func Load() Config {
@@ -18,6 +19,7 @@ func Load() Config {
 		DatabaseURL: env("DATABASE_URL", "postgres://pulsepay:pulsepay@postgres:5432/pulsepay?sslmode=disable"),
 		RedisAddr:   env("REDIS_ADDR", "redis:6379"),
 		UploadDir:   env("UPLOAD_DIR", "/var/lib/pulsepay/uploads"),
+		DBMaxConns:  EnvInt("DB_MAX_CONNS", 10),
 	}
 }
 

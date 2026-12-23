@@ -90,7 +90,7 @@ create table payout_batch_errors (
     id bigserial primary key,
     batch_id text not null references payout_batches(id),
     row_number int not null,
-    raw_line text not null check (char_length(raw_line) <= 1024),
+    raw_line varchar(1024) not null,
     reason text not null,
     unique (batch_id, row_number)
 );

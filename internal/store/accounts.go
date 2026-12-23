@@ -66,10 +66,10 @@ func (s *Store) CreateAccount(ctx context.Context, in CreateAccountInput) (Accou
 		}
 		if in.BalanceCents > 0 {
 			if _, err := s.transferTx(ctx, tx, TransferInput{
-				TenantID:     in.TenantID,
-				FromAccount:  "treasury",
-				ToAccount:    in.ID,
-				AmountCents:  in.BalanceCents,
+				TenantID:    in.TenantID,
+				FromAccount: "treasury",
+				ToAccount:   in.ID,
+				AmountCents: in.BalanceCents,
 			}); err != nil {
 				return err
 			}

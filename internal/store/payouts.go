@@ -73,7 +73,7 @@ func (s *Store) ListPayouts(ctx context.Context, tenantID, cursor string, limit 
 		cur = &id
 	}
 	rows, err := s.Pool.Query(ctx,
-		`select `+payoutCols+` from payouts where tenant_id=$1 and ($2::uuid is null or id < $2::uuid) order by id desc limit $3`,
+		`select `+payoutCols+` from payouts where tenant_id=$1 and ($2::text is null or id < ($2::text)::uuid) order by id desc limit $3`,
 		tenantID, cur, limit+1)
 	if err != nil {
 		return nil, "", err
@@ -123,8 +123,8 @@ func (s *Store) UpsertPayouts(ctx context.Context, tx pgx.Tx, tenantID, batchID 
 	_, err := tx.Exec(ctx, `
 		with upserted as (
 			insert into payouts (id, tenant_id, batch_id, external_ref, recipient_account_id, amount_cents, updated_at_src, state)
-			select u.id, $2, $3, u.external_ref, u.recipient_account_id, u.amount_cents, u.updated_at_src, 'CREATED'
-			from unnest($1::uuid[], $4::text[], $5::text[], $6::bigint[], $7::timestamptz[])
+			select u.id::uuid, $2, $3, u.external_ref, u.recipient_account_id, u.amount_cents, u.updated_at_src, 'CREATED'
+			from unnest($1::text[], $4::text[], $5::text[], $6::bigint[], $7::timestamptz[])
 				as u(id, external_ref, recipient_account_id, amount_cents, updated_at_src)
 			on conflict (tenant_id, external_ref) do update
 			set recipient_account_id = excluded.recipient_account_id,

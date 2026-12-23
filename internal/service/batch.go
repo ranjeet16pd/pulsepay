@@ -9,7 +9,7 @@ import (
 	"pulsepay/internal/model"
 )
 
-func (s *Service) CreateBatch(ctx context.Context, tenantID, filename, filePath string) (model.Batch, error) {
+func (s *Service) CreateBatch(ctx context.Context, tenantID, filename, filePath string, rowsTotal int) (model.Batch, error) {
 	if tenantID == "" || filename == "" || filePath == "" {
 		return model.Batch{}, apperr.BadRequest("tenant_id, filename and file_path are required")
 	}
@@ -20,7 +20,7 @@ func (s *Service) CreateBatch(ctx context.Context, tenantID, filename, filePath 
 	if !ok {
 		return model.Batch{}, apperr.NotFound("tenant not found")
 	}
-	return s.repo.CreateBatch(ctx, tenantID, filename, filePath)
+	return s.repo.CreateBatch(ctx, tenantID, filename, filePath, rowsTotal)
 }
 
 func (s *Service) GetBatch(ctx context.Context, id string) (model.Batch, error) {

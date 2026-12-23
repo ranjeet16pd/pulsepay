@@ -19,11 +19,11 @@ func scanBatch(row pgx.Row) (model.Batch, error) {
 	return b, err
 }
 
-func (r *Repo) CreateBatch(ctx context.Context, tenantID, filename, filePath string) (model.Batch, error) {
+func (r *Repo) CreateBatch(ctx context.Context, tenantID, filename, filePath string, rowsTotal int) (model.Batch, error) {
 	id := "batch_" + uuid.NewString()
 	return scanBatch(r.conn(ctx).QueryRow(ctx,
-		`insert into payout_batches (id, tenant_id, filename, file_path) values ($1, $2, $3, $4) returning `+batchCols,
-		id, tenantID, filename, filePath))
+		`insert into payout_batches (id, tenant_id, filename, file_path, rows_total) values ($1, $2, $3, $4, $5) returning `+batchCols,
+		id, tenantID, filename, filePath, rowsTotal))
 }
 
 func (r *Repo) GetBatch(ctx context.Context, id string) (model.Batch, error) {

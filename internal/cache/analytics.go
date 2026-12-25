@@ -71,6 +71,12 @@ func setAnalytics(ctx context.Context, rdb *redis.Client, key string, a model.An
 	}
 }
 
+func InvalidateAnalytics(ctx context.Context, rdb *redis.Client, tenantID string) {
+	if err := rdb.Del(ctx, "analytics:"+tenantID).Err(); err != nil {
+		slog.Warn("analytics cache invalidate failed", "err", err)
+	}
+}
+
 func SystemBalance(ctx context.Context, rdb *redis.Client, sf *singleflight.Group, load func(context.Context) (int64, error)) (int64, error) {
 	key := "system:balance"
 	if raw, err := rdb.Get(ctx, key).Result(); err == nil {

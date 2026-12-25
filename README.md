@@ -1,6 +1,6 @@
 # PulsePay
 
-Bulk payout and webhook service. Go 1.22, Postgres 16, Redis 7, and a Vite/React frontend embedded in the API binary.
+Bulk payout and webhook service. Go 1.22, Postgres 16, Redis 7, and a Vite/React frontend embedded in the API binary. It covers idempotent P2P transfers, 500k-row CSV ingestion with worker crash recovery, settled payouts with fees, signed webhook delivery and replay, keyset payout listing, and cached tenant analytics.
 
 ## Run
 

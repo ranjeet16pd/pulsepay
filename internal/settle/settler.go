@@ -5,6 +5,8 @@ import (
 	"log/slog"
 	"time"
 
+	"github.com/redis/go-redis/v9"
+	"pulsepay/internal/cache"
 	"pulsepay/internal/repo"
 	"pulsepay/internal/service"
 )
@@ -12,10 +14,11 @@ import (
 type Settler struct {
 	repo *repo.Repo
 	svc  *service.Service
+	rdb  *redis.Client
 }
 
-func New(r *repo.Repo, svc *service.Service) *Settler {
-	return &Settler{repo: r, svc: svc}
+func New(r *repo.Repo, svc *service.Service, rdb *redis.Client) *Settler {
+	return &Settler{repo: r, svc: svc, rdb: rdb}
 }
 
 func (s *Settler) Run(ctx context.Context) {
@@ -44,7 +47,8 @@ func (s *Settler) Run(ctx context.Context) {
 			if ctx.Err() != nil {
 				return
 			}
-			if _, err := s.svc.SettlePayout(ctx, id); err != nil {
+			tenantID, changed, err := s.svc.SettlePayout(ctx, id)
+			if err != nil {
 				if ctx.Err() != nil {
 					return
 				}
@@ -52,6 +56,10 @@ func (s *Settler) Run(ctx context.Context) {
 				if !sleep(ctx, 100*time.Millisecond) {
 					return
 				}
+				continue
+			}
+			if changed {
+				cache.InvalidateAnalytics(ctx, s.rdb, tenantID)
 			}
 		}
 	}

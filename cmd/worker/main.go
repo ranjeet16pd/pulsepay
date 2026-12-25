@@ -42,7 +42,7 @@ func main() {
 	}
 	svc := service.New(r, rdb, cfg)
 	ing := ingest.New(r, cfg)
-	set := settle.New(r, svc)
+	set := settle.New(r, svc, rdb)
 	disp := outbox.New(r, svc)
 
 	var wg sync.WaitGroup

@@ -9,7 +9,6 @@ import (
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 	"pulsepay/internal/apperr"
-	"pulsepay/internal/cache"
 	"pulsepay/internal/model"
 )
 
@@ -49,7 +48,7 @@ func (s *Service) ListPayouts(ctx context.Context, tenantID, cursor string, limi
 	return items, next, nil
 }
 
-func (s *Service) SettlePayout(ctx context.Context, id string) (bool, error) {
+func (s *Service) SettlePayout(ctx context.Context, id string) (string, bool, error) {
 	var settled bool
 	var tenantID string
 	err := s.repo.WithTx(ctx, func(ctx context.Context) error {
@@ -127,23 +126,20 @@ func (s *Service) SettlePayout(ctx context.Context, id string) (bool, error) {
 		return nil
 	})
 	if errors.Is(err, errInsufficientFunds) {
-		if _, ferr := s.failPayout(ctx, id, "insufficient_funds"); ferr != nil {
-			return false, ferr
+		failed, ferr := s.failPayout(ctx, id, "insufficient_funds")
+		if ferr != nil {
+			return "", false, ferr
 		}
-		return false, nil
+		return tenantID, failed, nil
 	}
 	if err != nil {
-		return false, err
+		return "", false, err
 	}
-	if settled {
-		cache.InvalidateAnalytics(ctx, s.cache, tenantID)
-	}
-	return settled, nil
+	return tenantID, settled, nil
 }
 
 func (s *Service) failPayout(ctx context.Context, id, code string) (bool, error) {
 	var failed bool
-	var tenantID string
 	err := s.repo.WithTx(ctx, func(ctx context.Context) error {
 		p, ok, err := s.repo.MarkPayoutFailed(ctx, id, code)
 		if err != nil {
@@ -152,15 +148,11 @@ func (s *Service) failPayout(ctx context.Context, id, code string) (bool, error)
 		if !ok {
 			return nil
 		}
-		tenantID = p.TenantID
 		if _, err := s.repo.EnqueueEvent(ctx, p.TenantID, p.ID, "payout.failed", p.Version, "FAILED", p.AmountCents, p.ExternalRef); err != nil {
 			return err
 		}
 		failed = true
 		return nil
 	})
-	if failed {
-		cache.InvalidateAnalytics(ctx, s.cache, tenantID)
-	}
 	return failed, err
 }

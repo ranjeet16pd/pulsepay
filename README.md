@@ -5,10 +5,12 @@ Bulk payout and webhook service. Go 1.22, Postgres 16, Redis 7, and a Vite/React
 ## Run
 
 ```
+git clone https://github.com/ranjeet16pd/pulsepay.git
+cd pulsepay
 docker compose up --build
 ```
 
-The UI is served at `http://localhost:8080` by the `api` service. `worker` runs ingestion, settlement, and webhook delivery from the same image.
+Everything starts in one command: Postgres, Redis, API, worker, and the frontend. Seed data (two demo tenants, treasury, platform fee escrow) is created by the initial migration; no external setup is needed. The UI is served at `http://localhost:8080` by the `api` service. `worker` runs ingestion, settlement, and webhook delivery from the same image.
 
 Docker was disabled on the machine I wrote this on, so I did not run compose there. Local checks were `go build ./...`, `go vet ./...`, `go test ./...`, and `npm ci && npm run build` in `web/`.
 
@@ -35,6 +37,15 @@ ref_0000001,acct_demo_a_recipient,1250,2026-01-01T00:00:01Z
 Upload to `POST /tenants/{id}/payout-batches` with multipart field `file`. Invalid rows are written to `payout_batch_errors` and available at `GET /payout-batches/{id}/errors`.
 
 ## Generator
+
+With the stack running:
+
+```
+docker compose exec api ./gencsv -rows 500000 -out /tmp/test.csv
+docker compose cp api:/tmp/test.csv ./test.csv
+```
+
+Or locally:
 
 ```
 go run ./cmd/gencsv -rows 500000 -out payouts.csv -recipient acct_demo_a_recipient
